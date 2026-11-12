@@ -1,28 +1,28 @@
 {% extends "base.html" %}
 
-{% macro toc_items(items) %}
+{% component toc_items(items) %}
   <ul class="article-toc__list">
     {% for item in items %}
       {% if item.title != "目录" %}
         <li class="article-toc__item article-toc__item--level-{{ item.level }}">
           <a href="{{ item.permalink | safe }}">{{ item.title }}</a>
           {% if item.children %}
-            {{ self::toc_items(items=item.children) }}
+            {{<toc_items items={item.children}/>}}
           {% endif %}
         </li>
       {% endif %}
     {% endfor %}
   </ul>
-{% endmacro toc_items %}
+{% endcomponent toc_items %}
 
-{% macro toc(page_toc) %}
+{% component toc(page_toc) %}
   {% if page_toc %}
     <nav class="article-toc" aria-label="文章目录">
       <div class="article-toc__title">目录</div>
-      {{ self::toc_items(items=page_toc) }}
+      {{<toc_items items={page_toc}/>}}
     </nav>
   {% endif %}
-{% endmacro toc %}
+{% endcomponent toc %}
 
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{{ page.description | default(value=config.description) }}{% endblock description %}
@@ -51,8 +51,8 @@
     </header>
     <div class="markdown-body">
       {% set toc_placeholder = "<p>[TOC]</p>" %}
-      {% set toc_html = self::toc(page_toc=page.toc) %}
-      {{ page.content | replace(from=toc_placeholder, to=toc_html) | safe }}
+      {% set toc_html %}{{<toc page_toc={page.toc}/>}}{% endset %}
+      {{ page.content | safe | replace(from=toc_placeholder, to=toc_html) | safe }}
     </div>
   </article>
 
